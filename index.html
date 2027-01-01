@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Little Universe Made for Nana</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="config.js"></script>
+  <style>
+    :root {
+      --sky-top: #cfe9ff;
+      --sky-mid: #eaf5ff;
+      --cream: #fffaf4;
+      --dusty-pink: #e8b7c8;
+      --soft-navy: #355070;
+      --ink: #27384c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      color: var(--ink);
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 58%, var(--cream) 100%);
+      overflow-x: hidden;
+    }
+
+    /* Clouds & Stars */
+    .sky-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.72);
+      border-radius: 999px;
+      filter: blur(2px);
+      animation: driftCloud 45s linear infinite;
+    }
+    @keyframes driftCloud {
+      from { transform: translateX(-22vw); }
+      to { transform: translateX(115vw); }
+    }
+    .star {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #fff7d6;
+      box-shadow: 0 0 8px #fff7d6;
+      animation: twinkle 3.2s ease-in-out infinite;
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 30;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .topbar > * { pointer-events: auto; }
+    .pill {
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--soft-navy);
+      cursor: pointer;
+    }
+    .edit-badge {
+      background: #fff3d6;
+      border-color: #f3d28a;
+      color: #6b4e16;
+    }
+
+    /* 16:9 Stage on Desktop, Responsive on Mobile */
+    .viewport {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 64px 16px 76px;
+    }
+    .stage {
+      width: 100%;
+      max-width: 1120px;
+      aspect-ratio: 16 / 9;
+      background: rgba(255, 255, 255, 0.62);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 28px;
+      box-shadow: 0 24px 60px rgba(53, 80, 112, 0.12);
+      position: relative;
+      overflow: hidden;
+    }
+    @media (max-width: 820px) {
+      .stage {
+        aspect-ratio: auto;
+        min-height: 76vh;
+        border-radius: 22px;
+      }
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      height: 100%;
+      padding: 28px;
+      animation: fadeSlide 0.55s ease;
+    }
+    .slide.active {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .btn-primary {
+      background: var(--soft-navy);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 24px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .btn-primary:hover { transform: translateY(-1px); opacity: 0.95; }
+    .btn-soft {
+      background: #fff;
+      color: var(--soft-navy);
+      border: 1px solid #c9dff5;
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* Slide 1 Countdown */
+    .cd-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(66px, 110px));
+      gap: 12px;
+      margin: 22px 0;
+    }
+    .cd-box {
+      background: rgba(255, 255, 255, 0.88);
+      border-radius: 18px;
+      padding: 14px 8px;
+      text-align: center;
+    }
+    .cd-num { font-size: clamp(22px, 3vw, 36px); font-weight: 700; color: var(--soft-navy); }
+    .cd-lbl { font-size: 11px; opacity: 0.75; }
+
+    /* Slide 2 Cake */
+    .cake-wrap { position: relative; width: 170px; height: 150px; margin: 10px auto 14px; display: grid; place-items: center; }
+    .candle { width: 12px; height: 34px; background: #fff6d6; border-radius: 6px; position: relative; margin: 0 auto -6px; border: 1px solid #ecc97b; }
+    .flame {
+      width: 14px; height: 22px; border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+      background: radial-gradient(circle at 50% 70%, #ff9f43, #ffe680);
+      position: absolute; top: -22px; left: -2px;
+      animation: flicker 0.5s infinite alternate;
+    }
+    .flame.out { display: none; }
+    @keyframes flicker { from { transform: scale(0.95); } to { transform: scale(1.1); } }
+    .cake-body {
+      width: 162px; height: 96px;
+      background: linear-gradient(180deg, #fffdfd 0%, #ffe6ee 100%);
+      border-radius: 26px 26px 20px 20px;
+      border: 2px solid #f7c6d7;
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px;
+      box-shadow: 0 10px 24px rgba(232, 183, 200, 0.35);
+    }
+    .berry { position: absolute; top: -10px; font-size: 22px; }
+
+    /* Slide 3 Scrapbook */
+    .scrap-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      width: 100%;
+      max-height: 76%;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    @media (max-width: 700px) { .scrap-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .polaroid {
+      background: #fff;
+      padding: 8px 8px 14px;
+      border-radius: 10px;
+      box-shadow: 0 8px 20px rgba(53, 80, 112, 0.1);
+      position: relative;
+    }
+    .polaroid::before {
+      content: "🎀";
+      position: absolute; top: -10px; right: 10px; font-size: 16px;
+    }
+    .polaroid img {
+      width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; background: #eef6ff;
+    }
+    .polaroid textarea {
+      width: 100%; border: none; resize: none; background: transparent;
+      font-family: inherit; font-size: 12px; color: var(--ink); margin-top: 6px;
+    }
+
+    /* Slide 4 Memory Jar */
+    .jar-bottle {
+      width: 120px; height: 148px;
+      border-radius: 28px 28px 40px 40px;
+      border: 3px solid rgba(255, 255, 255, 0.95);
+      background: linear-gradient(180deg, rgba(255,255,255,0.65), rgba(207,233,255,0.45));
+      display: grid; place-items: center; font-size: 46px;
+      cursor: pointer; margin: 8px auto 14px;
+      box-shadow: inset 0 0 18px rgba(255,255,255,0.8);
+    }
+    .jar-list {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 10px; width: 100%; max-height: 52%; overflow-y: auto;
+    }
+    .jar-card {
+      background: rgba(255,255,255,0.88); border-radius: 16px; padding: 10px; text-align: left;
+    }
+    .jar-card img { width: 100%; height: 92px; object-fit: cover; border-radius: 10px; background: #eef6ff; }
+
+    /* Slide 5 Envelope */
+    .envelope {
+      width: min(360px, 86vw);
+      background: linear-gradient(160deg, #6c88a8, #355070);
+      color: #fff;
+      border-radius: 20px;
+      padding: 36px 24px;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+      box-shadow: 0 16px 34px rgba(53, 80, 112, 0.25);
+    }
+    .wax-seal {
+      display: inline-grid; place-items: center;
+      width: 44px; height: 44px; border-radius: 50%;
+      background: #e8b7c8; color: #472835; font-size: 18px; margin-top: 12px;
+    }
+    .letter-paper {
+      width: min(680px, 94vw);
+      max-height: 68%;
+      overflow-y: auto;
+      background: #fffaf2;
+      border: 1px solid #ecdcc8;
+      border-radius: 18px;
+      padding: 26px 28px;
+      font-family: "Cormorant Garamond", serif;
+      font-size: 20px;
+      line-height: 1.75;
+    }
+
+    /* Slide 6 Tulip Gift */
+    .gift-box {
+      font-size: 64px; cursor: pointer; background: rgba(255,255,255,0.85);
+      border: 3px solid #7aa6d6; border-radius: 24px; padding: 18px 34px;
+    }
+    .tulips-row {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+      margin: 16px 0; min-height: 54px;
+    }
+    .tulip {
+      font-size: 30px; opacity: 0; transform: translateY(18px) scale(0.8);
+      transition: all 0.55s ease;
+    }
+    .tulip.show { opacity: 1; transform: translateY(0) scale(1); }
+
+    /* Slide 7: A Letter From My Heart */
+    .heart-slide {
+      background: linear-gradient(155deg, #fdf6ec 0%, #eef5fc 60%, #faeaef 100%);
+      border-radius: 24px;
+    }
+    .heart-envelope {
+      background: #fffaf2;
+      border: 1.5px solid #e3cbd3;
+      border-radius: 24px;
+      padding: 36px 28px;
+      text-align: center;
+      max-width: 440px;
+      width: 100%;
+      box-shadow: 0 14px 32px rgba(95, 76, 86, 0.08);
+    }
+    .heart-title {
+      font-family: "Great Vibes", cursive;
+      font-size: clamp(38px, 5vw, 54px);
+      color: #6b4c5e;
+      margin: 0 0 12px;
+      font-weight: 400;
+    }
+    .heart-scroll {
+      width: min(720px, 95vw);
+      max-height: 68%;
+      overflow-y: auto;
+      background: rgba(255, 250, 242, 0.96);
+      border: 1px solid #e7d6c8;
+      border-radius: 22px;
+      padding: 28px 30px;
+      font-family: "Cormorant Garamond", serif;
+      font-size: clamp(18px, 2.1vw, 22px);
+      line-height: 1.85;
+      color: #3d313a;
+      animation: gentleReveal 0.8s ease;
+    }
+    .heart-scroll p { margin: 0 0 18px; }
+    @keyframes gentleReveal {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Bottom Navigation */
+    .nav {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="sky-layer" id="sky-layer"></div>
+
+  <div class="topbar">
+    <div style="display:flex; gap:8px; align-items:center;">
+      <button class="pill" id="bgm-toggle" type="button">♪ BGM: Off</button>
+      <span class="pill edit-badge hidden" id="edit-badge">EDITING MODE</span>
+    </div>
+    <div class="pill" id="slide-counter">Slide 1 / 7</div>
+  </div>
+  <audio id="bgm-audio" loop preload="metadata"></audio>
+
+  <main class="viewport">
+    <div class="stage">
+      <!-- SLIDE 1: COUNTDOWN & BIRTHDAY SURPRISE -->
+      <section class="slide active" data-slide="0">
+        <p style="font-size:12px; letter-spacing:0.18em; opacity:0.75; margin:0 0 6px;">A LITTLE UNIVERSE MADE FOR NANA</p>
+        <h1 style="margin:0; font-size:clamp(24px,3.2vw,38px); color:var(--soft-navy);">23 Januari 2027 • WITA</h1>
+        <div class="cd-grid" id="countdown-boxes">
+          <div class="cd-box"><div class="cd-num" id="cd-d">00</div><div class="cd-lbl">Hari</div></div>
+          <div class="cd-box"><div class="cd-num" id="cd-h">00</div><div class="cd-lbl">Jam</div></div>
+          <div class="cd-box"><div class="cd-num" id="cd-m">00</div><div class="cd-lbl">Menit</div></div>
+          <div class="cd-box"><div class="cd-num" id="cd-s">00</div><div class="cd-lbl">Detik</div></div>
+        </div>
+        <div id="surprise-banner" class="hidden" style="text-align:center; margin-bottom:14px;">
+          <div id="surprise-heading" style="font-size:clamp(24px,3.4vw,40px); font-weight:700; color:#b84b70;"></div>
+          <p id="surprise-subtext" style="margin:6px 0 0; font-size:14px;"></p>
+        </div>
+        <button class="btn-primary" id="start-btn" type="button">START</button>
+        <p id="lock-note" style="font-size:12px; opacity:0.75; margin-top:10px; text-align:center;"></p>
+      </section>
+
+      <!-- SLIDE 2: STRAWBERRY BIRTHDAY CAKE -->
+      <section class="slide" data-slide="1">
+        <h2 style="margin:0 0 4px; color:var(--soft-navy);">Strawberry Birthday Cake</h2>
+        <div class="cake-wrap">
+          <div>
+            <div class="candle"><div class="flame" id="candle-flame"></div></div>
+            <div class="cake-body">
+              <span class="berry" style="left:16px;">🍓</span>
+              <span class="berry" style="right:16px;">🍓</span>
+              <span>◡‿◡</span>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+          <button class="btn-primary" id="mic-blow-btn" type="button">Tiup Pakai Mic 🎙️</button>
+          <button class="btn-soft" id="manual-blow-btn" type="button">Tiup Lilinnya!</button>
+        </div>
+        <p id="cake-status" style="margin-top:12px; font-size:14px; text-align:center;"></p>
+      </section>
+
+      <!-- SLIDE 3: SCRAPBOOK MEMORIES -->
+      <section class="slide" data-slide="2">
+        <h2 style="margin:0 0 12px; color:var(--soft-navy);">Scrapbook Memories ✨</h2>
+        <div class="scrap-grid" id="scrap-grid"></div>
+      </section>
+
+      <!-- SLIDE 4: MEMORY JAR -->
+      <section class="slide" data-slide="3">
+        <h2 style="margin:0; color:var(--soft-navy);">Memory Jar</h2>
+        <div class="jar-bottle" id="jar-bottle" title="Klik untuk membuka botol">🫙</div>
+        <p id="jar-hint" style="margin:0 0 10px; font-size:13px;">Klik botol kaca untuk membuka 6 kenangan &amp; audio.</p>
+        <div class="jar-list hidden" id="jar-list"></div>
+      </section>
+
+      <!-- SLIDE 5: A LETTER FOR YOU -->
+      <section class="slide" data-slide="4">
+        <div class="envelope" id="envelope-card">
+          <div style="font-size:12px; letter-spacing:0.14em; opacity:0.85;">DUSTY BLUE EDITION</div>
+          <h2 id="letter-label" style="margin:10px 0 0; font-family:'Cormorant Garamond',serif; font-size:32px;">A Letter for You</h2>
+          <div class="wax-seal">✉</div>
+        </div>
+        <div class="letter-paper hidden" id="letter-paper">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <strong id="letter-paper-title">A Letter for You</strong>
+            <button class="btn-soft" id="close-letter-btn" type="button">Tutup Amplop</button>
+          </div>
+          <div id="letter-paper-body"></div>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: THE FINAL GIFT -->
+      <section class="slide" data-slide="5">
+        <h2 style="margin:0 0 10px; color:var(--soft-navy);">The Final Gift</h2>
+        <button class="gift-box" id="gift-box" type="button">🎀🎁</button>
+        <div class="tulips-row" id="tulips-row"></div>
+        <p id="final-gift-msg" class="hidden" style="max-width:540px; text-align:center; font-size:15px;"></p>
+      </section>
+
+      <!-- SLIDE 7 (PALING AKHIR): A LETTER FROM MY HEART -->
+      <section class="slide heart-slide" data-slide="6">
+        <div class="heart-envelope" id="heart-envelope">
+          <p style="font-family:'Cormorant Garamond',serif; font-size:24px; color:#6b4c5e; margin:0 0 16px;" id="heart-teaser">
+            One Last Thing For You...
+          </p>
+          <button class="btn-primary" style="background:#8a5a6e;" id="open-heart-btn" type="button">
+            Open Your Letter 💌
+          </button>
+        </div>
+        <article class="heart-scroll hidden" id="heart-article">
+          <h2 class="heart-title" id="heart-heading">A Letter From My Heart</h2>
+          <div id="heart-paragraphs"></div>
+          <p style="font-weight:600; color:#8a5a6e; margin-top:22px;" id="heart-closing"></p>
+          <p style="font-style:italic; margin-bottom:0;" id="heart-signoff"></p>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <nav class="nav" id="slide-nav">
+    <button class="pill" id="prev-btn" type="button">← Prev</button>
+    <button class="pill" id="next-btn" type="button">Next →</button>
+  </nav>
+
+  <script>
+    const CFG = window.NANA_CONFIG || {};
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    let current = 0;
+
+    // Clouds & stars
+    const sky = document.getElementById("sky-layer");
+    [
+      { top: "9%", w: 190, h: 52, dur: 48, delay: -8 },
+      { top: "24%", w: 250, h: 64, dur: 62, delay: -28 },
+      { top: "68%", w: 170, h: 46, dur: 54, delay: -15 }
+    ].forEach((c) => {
+      const el = document.createElement("div");
+      el.className = "cloud";
+      el.style.cssText = `top:${c.top};width:${c.w}px;height:${c.h}px;animation-duration:${c.dur}s;animation-delay:${c.delay}s;`;
+      sky.appendChild(el);
+    });
+    for (let i = 0; i < 24; i++) {
+      const s = document.createElement("div");
+      s.className = "star";
+      s.style.cssText = `top:${Math.random()*85}%;left:${Math.random()*96}%;animation-delay:${(Math.random()*3).toFixed(1)}s;`;
+      sky.appendChild(s);
+    }
+
+    // Editing mode badge & nav visibility
+    const editBadge = document.getElementById("edit-badge");
+    const slideNav = document.getElementById("slide-nav");
+    if (CFG.EDITING_MODE) {
+      editBadge.classList.remove("hidden");
+    } else {
+      slideNav.classList.add("hidden");
+    }
+
+    // Global BGM
+    const bgmAudio = document.getElementById("bgm-audio");
+    const bgmBtn = document.getElementById("bgm-toggle");
+    if (CFG.bgmSrc) bgmAudio.src = CFG.bgmSrc;
+    bgmBtn.addEventListener("click", async () => {
+      if (bgmAudio.paused) {
+        try {
+          await bgmAudio.play();
+          bgmBtn.textContent = "♪ BGM: On";
+        } catch {
+          bgmBtn.textContent = "♪ Cek MP3";
+        }
+      } else {
+        bgmAudio.pause();
+        bgmBtn.textContent = "♪ BGM: Off";
+      }
+    });
+
+    // Countdown & Birthday Mode lock
+    const targetMs = Date.parse(CFG.TARGET_ISO || `${CFG.BIRTHDAY_DATE || "2027-01-23"}T00:00:00+08:00`);
+    let isUnlocked = Boolean(CFG.EDITING_MODE);
+
+    function updateCountdown() {
+      const diff = targetMs - Date.now();
+      const reached = diff <= 0;
+      const clamped = Math.max(0, diff);
+      const pad = (n) => String(n).padStart(2, "0");
+      document.getElementById("cd-d").textContent = pad(Math.floor(clamped / 86400000));
+      document.getElementById("cd-h").textContent = pad(Math.floor((clamped % 86400000) / 3600000));
+      document.getElementById("cd-m").textContent = pad(Math.floor((clamped % 3600000) / 60000));
+      document.getElementById("cd-s").textContent = pad(Math.floor((clamped % 60000) / 1000));
+
+      const banner = document.getElementById("surprise-banner");
+      const lockNote = document.getElementById("lock-note");
+      if (reached) {
+        isUnlocked = true;
+        banner.classList.remove("hidden");
+        document.getElementById("surprise-heading").textContent = CFG.surpriseHeading || "Happy Birthday My Favorite Person! 🎂❤️";
+        document.getElementById("surprise-subtext").textContent = CFG.surpriseSubtext || "";
+        lockNote.textContent = "";
+        if (!CFG.EDITING_MODE) slideNav.classList.remove("hidden");
+      } else if (!CFG.EDITING_MODE) {
+        banner.classList.add("hidden");
+        lockNote.textContent = `Birthday Mode aktif (${CFG.TIMEZONE || "Asia/Makassar"}). Tombol START bisa ditekan, kejutan & slide terbuka tepat waktu.`;
+      }
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    function goSlide(idx) {
+      if (!CFG.EDITING_MODE && !isUnlocked && idx > 0) return;
+      current = (idx + slides.length) % slides.length;
+      slides.forEach((s, i) => s.classList.toggle("active", i === current));
+      document.getElementById("slide-counter").textContent = `Slide ${current + 1} / ${slides.length}`;
+    }
+
+    document.getElementById("start-btn").addEventListener("click", () => {
+      if (CFG.EDITING_MODE || isUnlocked) goSlide(1);
+      else document.getElementById("lock-note").textContent = "Belum waktunya terbuka — tunggu sampai 23 Januari 2027 00.00 WITA ya.";
+    });
+    document.getElementById("prev-btn").addEventListener("click", () => goSlide(current - 1));
+    document.getElementById("next-btn").addEventListener("click", () => goSlide(current + 1));
+
+    // Slide 2: Blow candle
+    const flame = document.getElementById("candle-flame");
+    const cakeStatus = document.getElementById("cake-status");
+    function blowCandle() {
+      flame.classList.add("out");
+      cakeStatus.textContent = CFG.cakeAfterBlowText || "Lilinya sudah padam ✨";
+    }
+    document.getElementById("manual-blow-btn").addEventListener("click", blowCandle);
+    document.getElementById("mic-blow-btn").addEventListener("click", async () => {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        cakeStatus.textContent = "Mic tidak tersedia, pakai tombol 'Tiup Lilinnya!'.";
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const src = ctx.createMediaStreamSource(stream);
+        const analyser = ctx.createAnalyser();
+        src.connect(analyser);
+        const data = new Uint8Array(analyser.frequencyBinCount);
+        cakeStatus.textContent = "Dengarkan... tiup ke arah mic!";
+        let checks = 0;
+        const timer = setInterval(() => {
+          analyser.getByteFrequencyData(data);
+          const avg = data.reduce((a, b) => a + b, 0) / data.length;
+          checks++;
+          if (avg > 62) {
+            clearInterval(timer);
+            stream.getTracks().forEach((t) => t.stop());
+            blowCandle();
+          } else if (checks > 60) {
+            clearInterval(timer);
+            stream.getTracks().forEach((t) => t.stop());
+            cakeStatus.textContent = "Belum terdeteksi — coba tombol 'Tiup Lilinnya!'.";
+          }
+        }, 100);
+      } catch {
+        cakeStatus.textContent = "Izin mic ditolak, pakai tombol 'Tiup Lilinnya!'.";
+      }
+    });
+
+    // Slide 3: Scrapbook
+    const scrapGrid = document.getElementById("scrap-grid");
+    (CFG.scrapbook || []).forEach((item) => {
+      const card = document.createElement("div");
+      card.className = "polaroid";
+      const img = document.createElement("img");
+      img.src = item.photo;
+      img.alt = item.caption || "Kenangan";
+      const ta = document.createElement("textarea");
+      ta.rows = 2;
+      ta.value = item.caption || "";
+      card.append(img, ta);
+      scrapGrid.appendChild(card);
+    });
+
+    // Slide 4: Memory Jar
+    const jarList = document.getElementById("jar-list");
+    document.getElementById("jar-bottle").addEventListener("click", () => {
+      jarList.classList.remove("hidden");
+      document.getElementById("jar-hint").textContent = "6 kenangan terbuka — tekan play pada audio masing-masing.";
+      if (jarList.children.length) return;
+      (CFG.memoryJar || []).forEach((m) => {
+        const card = document.createElement("div");
+        card.className = "jar-card";
+        card.innerHTML = `
+          <img src="${m.photo}" alt="${m.title}" />
+          <div style="font-weight:700;font-size:13px;margin:6px 0 2px;">${m.title}</div>
+          <div style="font-size:12px;opacity:0.8;margin-bottom:6px;">${m.note || ""}</div>
+          <audio controls preload="none" src="${m.audio}" style="width:100%;height:32px;"></audio>
+        `;
+        jarList.appendChild(card);
+      });
+    });
+
+    // Slide 5: Letter Envelope
+    const envCard = document.getElementById("envelope-card");
+    const letterPaper = document.getElementById("letter-paper");
+    document.getElementById("letter-label").textContent = CFG.letterTitle || "A Letter for You";
+    document.getElementById("letter-paper-title").textContent = CFG.letterTitle || "A Letter for You";
+    document.getElementById("letter-paper-body").innerHTML = (CFG.letterBody || [])
+      .map((p) => `<p style="margin:0 0 14px;">${p}</p>`).join("");
+    envCard.addEventListener("click", () => {
+      envCard.classList.add("hidden");
+      letterPaper.classList.remove("hidden");
+    });
+    document.getElementById("close-letter-btn").addEventListener("click", () => {
+      letterPaper.classList.add("hidden");
+      envCard.classList.remove("hidden");
+    });
+
+    // Slide 6: 12 Tulips (4 pink, 4 kuning, 4 biru)
+    const tulipsRow = document.getElementById("tulips-row");
+    const tulipPalette = [
+      "🌷", "🌷", "🌷", "🌷",
+      "🌼", "🌼", "🌼", "🌼",
+      "💠", "💠", "💠", "💠"
+    ];
+    // Pakai warna tulip yang jelas: pink, kuning, biru
+    const tulips = [
+      ...Array(4).fill("🌷"),
+      ...Array(4).fill("💛"),
+      ...Array(4).fill("🩵")
+    ];
+    document.getElementById("gift-box").addEventListener("click", (e) => {
+      e.currentTarget.textContent = "📭";
+      tulipsRow.innerHTML = "";
+      tulips.forEach((icon, i) => {
+        const span = document.createElement("span");
+        span.className = "tulip";
+        span.textContent = icon;
+        tulipsRow.appendChild(span);
+        setTimeout(() => span.classList.add("show"), 140 * (i + 1));
+      });
+      const msg = document.getElementById("final-gift-msg");
+      msg.textContent = CFG.finalGiftMessage || "";
+      msg.classList.remove("hidden");
+    });
+
+    // Slide 7: A Letter From My Heart
+    const heartCfg = CFG.heartLetter || {};
+    document.getElementById("heart-teaser").textContent = heartCfg.teaser || "One Last Thing For You...";
+    document.getElementById("open-heart-btn").textContent = heartCfg.buttonLabel || "Open Your Letter 💌";
+    document.getElementById("heart-heading").textContent = heartCfg.heading || "A Letter From My Heart";
+    document.getElementById("heart-paragraphs").innerHTML = (heartCfg.paragraphs || [])
+      .map((p) => `<p>${p}</p>`).join("");
+    document.getElementById("heart-closing").textContent = heartCfg.closingLine || "Please stay, grow, and live a beautiful life. ❤️";
+    document.getElementById("heart-signoff").textContent = heartCfg.signOff || "With lots of love, always.";
+    document.getElementById("open-heart-btn").addEventListener("click", () => {
+      document.getElementById("heart-envelope").classList.add("hidden");
+      document.getElementById("heart-article").classList.remove("hidden");
+    });
+  </script>
+</body>
+</html>
